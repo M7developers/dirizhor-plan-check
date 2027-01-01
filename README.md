@@ -17,6 +17,22 @@ The valid example returns task counts and the leaf dependency graph `{"S1": [], 
 | `1` | Rejected plan | JSON with validation codes and the identifiers involved |
 | `2` | Input or usage error | Message on stderr |
 
+## Preview execution order
+
+```sh
+python plancheck.py --preview examples/preview.json
+```
+
+The [preview example](examples/preview.json) adds this field to the successful validation report.
+
+```json
+{
+  "execution_stages": [["S1", "S2"], ["S3"], ["S4"]]
+}
+```
+
+Each stage lists leaf tasks whose plan dependencies are satisfied by earlier stages. In this example, `S1` and `S2` can run in parallel, `S3` waits for both via its group dependency, and `S4` waits for `S3`. Keys within each stage are sorted. The preview accounts for plan dependencies. Resource capacity and file conflicts are up to the runner. A rejected plan returns its validation errors with no execution stages.
+
 ## Input format
 
 Use a UTF-8 JSON file with two top-level fields.
@@ -38,7 +54,7 @@ Run this command from the project root, locally or in CI.
 python -B -m unittest discover -s tests -v
 ```
 
-The suite covers the original planner rules, both example files, and malformed CLI input.
+The suite covers the original planner rules, all three example files, and malformed CLI input.
 
 ## License and origin
 

@@ -1,0 +1,222 @@
+{
+  "blocks": [
+    {
+      "draft_id": "draft-report",
+      "draft_revision": 1
+    }
+  ],
+  "plan": {
+    "schema": "dirizhor-planner-tree/1",
+    "tasks": [
+      {
+        "key": "L1",
+        "size": "L",
+        "parent": null,
+        "title": "Publish a sample report",
+        "goal": "Produce a local report from synthetic data.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The sample report can be rebuilt and checked."
+          ]
+        }
+      },
+      {
+        "key": "M1",
+        "size": "M",
+        "parent": "L1",
+        "title": "Prepare inputs",
+        "goal": "Prepare the two report inputs independently.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "Both report inputs are ready."
+          ]
+        }
+      },
+      {
+        "key": "M2",
+        "size": "M",
+        "parent": "L1",
+        "title": "Build and check the report",
+        "goal": "Combine the inputs and verify the resulting report.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [
+          "M1"
+        ],
+        "acceptance": {
+          "criteria": [
+            "The report contains the expected sections."
+          ]
+        }
+      },
+      {
+        "key": "S2",
+        "size": "S",
+        "parent": "M1",
+        "title": "Prepare labels",
+        "goal": "Create synthetic category labels.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The labels cover each sample category."
+          ],
+          "test": {
+            "template_ref": null,
+            "command": "python check_labels.py",
+            "expect": "The labels are unique."
+          }
+        },
+        "contract": {
+          "inputs": [
+            "Synthetic categories"
+          ],
+          "outputs": [
+            "Sample labels"
+          ],
+          "files": [
+            "labels.csv"
+          ]
+        }
+      },
+      {
+        "key": "S4",
+        "size": "S",
+        "parent": "M2",
+        "title": "Verify report",
+        "goal": "Check the report after generation.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [
+          "S3"
+        ],
+        "acceptance": {
+          "criteria": [
+            "All expected sections appear."
+          ],
+          "test": {
+            "template_ref": null,
+            "command": "python check_report.py",
+            "expect": "All expected sections are present."
+          }
+        },
+        "contract": {
+          "inputs": [
+            "Sample report"
+          ],
+          "outputs": [
+            "Report check result"
+          ],
+          "files": [
+            "check_report.py"
+          ]
+        }
+      },
+      {
+        "key": "S1",
+        "size": "S",
+        "parent": "M1",
+        "title": "Prepare measurements",
+        "goal": "Create synthetic report measurements.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The rows contain the expected sample values."
+          ],
+          "test": {
+            "template_ref": null,
+            "command": "python check_measurements.py",
+            "expect": "Each sample row contains a number."
+          }
+        },
+        "contract": {
+          "inputs": [
+            "Synthetic readings"
+          ],
+          "outputs": [
+            "Sample measurements"
+          ],
+          "files": [
+            "measurements.csv"
+          ]
+        }
+      },
+      {
+        "key": "S3",
+        "size": "S",
+        "parent": "M2",
+        "title": "Build report",
+        "goal": "Combine the two prepared inputs.",
+        "block_refs": [
+          {
+            "draft_id": "draft-report",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The report includes measurements and labels."
+          ],
+          "test": {
+            "template_ref": null,
+            "command": "python build_report.py",
+            "expect": "The sample report is written."
+          }
+        },
+        "contract": {
+          "inputs": [
+            "Sample measurements",
+            "Sample labels"
+          ],
+          "outputs": [
+            "Sample report"
+          ],
+          "files": [
+            "report.md"
+          ]
+        }
+      }
+    ]
+  }
+}

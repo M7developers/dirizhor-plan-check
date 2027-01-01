@@ -173,8 +173,8 @@ def _s_dependencies(tasks: Mapping[str, dict[str, Any]]) -> dict[str, list[str]]
     return expanded
 
 
-def _cycle_members(graph: Mapping[str, list[str]]) -> list[str]:
-    """Keys on or behind a cycle (Kahn's algorithm leaves them unremoved)."""
+def _dependency_stages(graph: Mapping[str, list[str]]) -> tuple[list[list[str]], list[str]]:
+    """Return ready tasks grouped by stage, and tasks blocked by a cycle."""
 
     pending = {key: len(deps) for key, deps in graph.items()}
     waiting_on: dict[str, list[str]] = {key: [] for key in graph}
@@ -182,13 +182,18 @@ def _cycle_members(graph: Mapping[str, list[str]]) -> list[str]:
         for dep in deps:
             waiting_on[dep].append(key)
     ready = [key for key, count in pending.items() if count == 0]
+    stages: list[list[str]] = []
     while ready:
-        key = ready.pop()
-        for later in waiting_on[key]:
-            pending[later] -= 1
-            if pending[later] == 0:
-                ready.append(later)
-    return sorted(key for key, count in pending.items() if count > 0)
+        stage = sorted(ready)
+        stages.append(stage)
+        ready = []
+        for key in stage:
+            for later in waiting_on[key]:
+                pending[later] -= 1
+                if pending[later] == 0:
+                    ready.append(later)
+    blocked = sorted(key for key, count in pending.items() if count > 0)
+    return stages, blocked
 
 
 def check_tree(
@@ -259,7 +264,8 @@ def check_tree(
     if issues:
         return issues
 
-    issues.extend({"code": "CYCLE", "key": key} for key in _cycle_members(_s_dependencies(tasks)))
+    _, blocked = _dependency_stages(_s_dependencies(tasks))
+    issues.extend({"code": "CYCLE", "key": key} for key in blocked)
     return issues
 
 
@@ -298,6 +304,7 @@ def accept_tree(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="UTF-8 JSON file with blocks and a plan")
+    parser.add_argument("--preview", action="store_true", help="include the execution stages for leaf tasks")
     args = parser.parse_args(argv)
 
     try:
@@ -346,6 +353,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     result = {"valid": True, **{key: accepted[key] for key in ("schema", "tree_sha256", "counts", "s_depends_on")}}
+    if args.preview:
+        stages, _ = _dependency_stages(accepted["s_depends_on"])
+        result["execution_stages"] = stages
     print(json.dumps(result, indent=2))
     return 0
 

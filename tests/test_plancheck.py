@@ -147,9 +147,9 @@ class PlannerTests(unittest.TestCase):
 
 
 class CommandTests(unittest.TestCase):
-    def run_cli(self, path: Path) -> subprocess.CompletedProcess:
+    def run_cli(self, path: Path, *flags: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, "-B", str(ROOT / "plancheck.py"), str(path)],
+            [sys.executable, "-B", str(ROOT / "plancheck.py"), *flags, str(path)],
             text=True,
             capture_output=True,
             check=False,
@@ -163,14 +163,27 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(document["counts"], {"L": 1, "M": 2, "S": 2})
         self.assertEqual(document["s_depends_on"], {"S1": [], "S2": ["S1"]})
         self.assertNotIn("tasks", document)
+        self.assertNotIn("execution_stages", document)
+
+    def test_preview_groups_parallel_tasks_and_resolves_group_dependencies(self):
+        result = self.run_cli(ROOT / "examples" / "preview.json", "--preview")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["execution_stages"], [["S1", "S2"], ["S3"], ["S4"]])
+        self.assertEqual(document["s_depends_on"]["S3"], ["S1", "S2"])
+        self.assertEqual(document["s_depends_on"]["S4"], ["S1", "S2", "S3"])
+        self.assertNotIn("tasks", document)
+        self.assertNotIn("python ", result.stdout)
 
     def test_rejects_cycle_example(self):
-        result = self.run_cli(ROOT / "examples" / "cycle.json")
-        self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertEqual(
-            json.loads(result.stdout),
-            {"valid": False, "issues": [{"code": "CYCLE", "key": "S1"}, {"code": "CYCLE", "key": "S2"}]},
-        )
+        for flags in ((), ("--preview",)):
+            with self.subTest(flags=flags):
+                result = self.run_cli(ROOT / "examples" / "cycle.json", *flags)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(
+                    json.loads(result.stdout),
+                    {"valid": False, "issues": [{"code": "CYCLE", "key": "S1"}, {"code": "CYCLE", "key": "S2"}]},
+                )
 
     def test_rejects_malformed_input(self):
         cases = {
