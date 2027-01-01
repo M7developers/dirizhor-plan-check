@@ -1,0 +1,45 @@
+# Dirijor Plan Check
+
+Validate a JSON task plan before handing it to a person or an automated runner. Dirijor Plan Check is a standalone extraction of Dirijor's Planner validator. It runs locally with Python 3.10+ and uses the standard library.
+
+## Run the examples
+
+```sh
+python plancheck.py examples/valid.json
+python plancheck.py examples/cycle.json
+```
+
+The valid example returns task counts and the leaf dependency graph `{"S1": [], "S2": ["S1"]}`. The cycle example adds a dependency from `S1` back to `S2`, so both tasks report `CYCLE`.
+
+| Exit code | Meaning | Output |
+| --- | --- | --- |
+| `0` | Valid plan | JSON with counts, expanded leaf dependencies, and a stable plan checksum |
+| `1` | Rejected plan | JSON with validation codes and the identifiers involved |
+| `2` | Input or usage error | Message on stderr |
+
+## Input format
+
+Use a UTF-8 JSON file with two top-level fields.
+
+- `blocks` lists the approved requirements as objects with a `draft_id` and a positive integer `draft_revision`.
+- `plan` contains `"schema": "dirizhor-planner-tree/1"` and a `tasks` array. Use the [valid example](examples/valid.json) as a template.
+
+Each task has a unique key, size, parent, title, goal, kind, requirement references, dependencies, and acceptance criteria. The three levels are `L` for starting groups, `M` for subgroups, and `S` for executable leaf tasks. Each leaf also specifies its inputs, outputs, file paths, and an acceptance test with a command and expected result.
+
+The validator checks that each approved requirement is covered, all references resolve, and dependencies are acyclic after group dependencies are expanded to the leaf level. The optional top-level `max_files_per_s` sets the number of distinct file paths a leaf can touch (default `3`). The optional `choice_ids` lists approved UUIDs that tasks can reference as `choice_id`. Execution settings such as model, cost, and retries belong to the runner.
+
+The CLI reads a file and returns a report. It makes no network requests and treats acceptance commands as data. Diagnostics carry codes and identifiers. Use non-sensitive identifiers if you share reports.
+
+## Tests
+
+Run this command from the project root, locally or in CI.
+
+```sh
+python -B -m unittest discover -s tests -v
+```
+
+The suite covers the original planner rules, both example files, and malformed CLI input.
+
+## License and origin
+
+The validator and its regression cases were adapted from Dirijor's Planner. Dirijor is based on OpenHands. The inherited [MIT license and copyright notice](LICENSE) are included.
