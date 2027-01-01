@@ -46,6 +46,20 @@ The validator checks that each approved requirement is covered, all references r
 
 The CLI reads a file and returns a report. It makes no network requests and treats acceptance commands as data. Diagnostics carry codes and identifiers. Use non-sensitive identifiers if you share reports.
 
+## Editor schema
+
+The [JSON Schema](plan.schema.json) provides completion and highlights invalid fields in VS Code and other JSON Schema-aware editors. Add this optional property alongside `blocks` and `plan`.
+
+```json
+"$schema": "https://raw.githubusercontent.com/M7developers/dirizhor-plan-check/main/plan.schema.json"
+```
+
+In a local checkout, a relative path works too, as shown in [the valid example](examples/valid.json). The schema checks document shape. Keep using the CLI for cross-task checks such as cycles, missing references, requirement coverage, and file limits. The CLI treats the URI as editor metadata and never fetches it.
+
+## GitHub Actions
+
+[Validate plans](.github/workflows/validate.yml) runs on pushes to `main`, pull requests, and manual runs. It checks the schema and tests, then validates the positive examples and every `*.json` file under `plans/`, including nested directories. Put plans you intend to publish and validate in that directory. The cycle example is explicitly tested as a rejection.
+
 ## Tests
 
 Run this command from the project root, locally or in CI.
@@ -55,6 +69,13 @@ python -B -m unittest discover -s tests -v
 ```
 
 The suite covers the original planner rules, all three example files, and malformed CLI input.
+
+Run the schema and repository plan checks locally with the same dependency as CI.
+
+```sh
+python -m pip install jsonschema==4.26.0
+python -B -m unittest discover -s tests -p schema_checks.py -v
+```
 
 ## License and origin
 

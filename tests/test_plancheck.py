@@ -189,6 +189,7 @@ class CommandTests(unittest.TestCase):
         cases = {
             "malformed JSON": "{",
             "missing plan": '{"blocks":[]}',
+            "invalid schema reference": '{"$schema":false,"blocks":[],"plan":null}',
             "invalid blocks": '{"blocks":[{"draft_id":"draft","draft_revision":true}],"plan":null}',
             "invalid choice IDs": '{"blocks":[],"plan":null,"choice_ids":["bad"]}',
             "invalid file limit": '{"blocks":[],"plan":null,"max_files_per_s":0}',

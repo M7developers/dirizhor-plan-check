@@ -315,9 +315,12 @@ def main(argv: list[str] | None = None) -> int:
     if (
         not isinstance(document, dict)
         or not {"blocks", "plan"} <= document.keys()
-        or document.keys() - {"blocks", "plan", "choice_ids", "max_files_per_s"}
+        or document.keys() - {"$schema", "blocks", "plan", "choice_ids", "max_files_per_s"}
     ):
         print("Expected blocks and plan, with optional choice_ids and max_files_per_s.", file=sys.stderr)
+        return 2
+    if "$schema" in document and not _text(document["$schema"]):
+        print("$schema must be a non-empty editor schema reference.", file=sys.stderr)
         return 2
 
     blocks = document["blocks"]

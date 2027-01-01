@@ -1,4 +1,5 @@
 {
+  "$schema": "../plan.schema.json",
   "blocks": [
     {
       "draft_id": "draft-greeting",
