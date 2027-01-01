@@ -1,0 +1,145 @@
+{
+  "blocks": [
+    {
+      "draft_id": "draft-greeting",
+      "draft_revision": 1
+    }
+  ],
+  "plan": {
+    "schema": "dirizhor-planner-tree/1",
+    "tasks": [
+      {
+        "key": "L1",
+        "size": "L",
+        "parent": null,
+        "title": "Add a greeting",
+        "goal": "Provide a simple command-line greeting.",
+        "block_refs": [
+          {
+            "draft_id": "draft-greeting",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The greeting is documented and reproducible."
+          ]
+        }
+      },
+      {
+        "key": "M1",
+        "size": "M",
+        "parent": "L1",
+        "title": "Implement the script",
+        "goal": "Create the greeting command.",
+        "block_refs": [
+          {
+            "draft_id": "draft-greeting",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The command runs."
+          ]
+        }
+      },
+      {
+        "key": "S1",
+        "size": "S",
+        "parent": "M1",
+        "title": "Implement greeting",
+        "goal": "Print a greeting from a script.",
+        "block_refs": [
+          {
+            "draft_id": "draft-greeting",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "code",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The script prints Hello."
+          ],
+          "test": {
+            "template_ref": null,
+            "command": "python greet.py",
+            "expect": "It prints Hello."
+          }
+        },
+        "contract": {
+          "inputs": [],
+          "outputs": [
+            "A greeting script"
+          ],
+          "files": [
+            "greet.py"
+          ]
+        }
+      },
+      {
+        "key": "M2",
+        "size": "M",
+        "parent": "L1",
+        "title": "Write the docs",
+        "goal": "Explain how to run the greeting command.",
+        "block_refs": [
+          {
+            "draft_id": "draft-greeting",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "docs",
+        "depends_on": [
+          "M1"
+        ],
+        "acceptance": {
+          "criteria": [
+            "A reader can reproduce the greeting."
+          ]
+        }
+      },
+      {
+        "key": "S2",
+        "size": "S",
+        "parent": "M2",
+        "title": "Document the command",
+        "goal": "Show how to run the greeting script.",
+        "block_refs": [
+          {
+            "draft_id": "draft-greeting",
+            "draft_revision": 1
+          }
+        ],
+        "kind": "docs",
+        "depends_on": [],
+        "acceptance": {
+          "criteria": [
+            "The documentation shows the command and expected output."
+          ],
+          "test": {
+            "template_ref": null,
+            "command": "python greet.py",
+            "expect": "Output matches the documented greeting."
+          }
+        },
+        "contract": {
+          "inputs": [
+            "A greeting script"
+          ],
+          "outputs": [
+            "Usage instructions"
+          ],
+          "files": [
+            "README.md"
+          ]
+        }
+      }
+    ]
+  }
+}
